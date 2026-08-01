@@ -51,3 +51,4 @@ npm run dev
 - [ ] Admin dashboard
 - [ ] AI product blurb generator
 - [ ] Deploy
+
