@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Clerk handles authentication itself (passwords, sessions, login).
+// We still keep our own User table because our app needs to store data
+// ABOUT the user (their orders, wishlist) - Clerk doesn't store that for us.
+// clerkId links a Clerk account to our own database row. We create this
+// row via a webhook Clerk sends us when someone signs up.
+model User {
+  id        String   @id @default(uuid())
+  clerkId   String   @unique
+  email     String   @unique
+  name      String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  orders    Order[]
+  wishlist  Wishlist[]
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String
+  price       Int      // stored in rupees. Use Decimal instead if you ever need paise-level precision.
+  imageUrl    String?
+  universe    String?  // e.g. "Peter Parker", "Miles Morales", "Gwen Stacy" - kept as a plain string
+                        // so you can add new universes without a schema migration each time.
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  variants    ProductVariant[]
+  orderItems  OrderItem[]
+  wishlistedBy Wishlist[]
+}
+
+// Separate table because a product can have multiple sizes,
+// each with its OWN stock count (same idea as your Shopify variants).
+model ProductVariant {
+  id        String  @id @default(uuid())
+  size      String  // e.g. "S", "M", "L", "XL" - or "One Size" for non-apparel
+  stock     Int     @default(0)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  orderItems OrderItem[]
+
+  @@unique([productId, size]) // prevents two "M" variants on the same product
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  status    OrderStatus @default(PENDING)
+
+  subtotal  Int
+  shipping  Int         @default(0)
+  total     Int
+
+  // shipping address - stored flat on the order (not a separate Address table yet)
+  // because for v1 you don't need saved/reusable addresses. Add that table later
+  // if you want a "saved addresses" feature.
+  fullName  String
+  phone     String
+  line1     String
+  line2     String?
+  city      String
+  state     String
+  pincode   String
+
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  items OrderItem[]
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// OrderItem "snapshots" the product name and price at time of purchase,
+// instead of only linking to Product. Why: if you change a product's price
+// or name next month, past orders must still show what the customer
+// actually paid and bought - not today's price. This is a real e-commerce
+// pattern worth being able to explain in an interview.
+model OrderItem {
+  id          String  @id @default(uuid())
+  productName String
+  size        String
+  quantity    Int
+  unitPrice   Int
+
+  orderId String
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id])
+}
+
+model Wishlist {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId]) // a user can't wishlist the same product twice
+}

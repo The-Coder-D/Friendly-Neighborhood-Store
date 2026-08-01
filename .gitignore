@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+
+# Environment variables - never commit real secrets
+.env
+.env.local
+.env.*.local
+
+# Prisma
+server/src/prisma/migrations/dev.db
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.log
