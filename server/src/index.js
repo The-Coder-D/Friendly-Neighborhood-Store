@@ -13,7 +13,10 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// TODO: app.use("/api/products", productRoutes);
+import productRoutes from "./routes/productRoutes.js";
+// ...
+app.use("/api/products", productRoutes); 
+
 // TODO: app.use("/api/orders", orderRoutes);
 // TODO: app.use("/api/cart", cartRoutes);
 // TODO: app.use("/api/wishlist", wishlistRoutes);
