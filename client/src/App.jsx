@@ -4,12 +4,11 @@
 // import Shop from "./pages/Shop";
 // import ProductDetail from "./pages/ProductDetail";
 
+import Shop from "./pages/Shop";
+
 function App() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <h1 className="text-2xl font-bold">Friendly Neighborhood Store 🕷️</h1>
-    </div>
-  );
+  return <Shop />;
 }
 
 export default App;
+
