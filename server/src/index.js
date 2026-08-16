@@ -1,9 +1,11 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import webhookRoutes from "./routes/webhookRoutes.js";
 
 const app = express();
 
+app.use("/api/webhooks", webhookRoutes);
 app.use(cors());
 app.use(express.json());
 

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react";
 
 function Navbar() {
   return (
@@ -6,9 +7,15 @@ function Navbar() {
       <Link to="/" className="font-bold text-xl">
         Friendly Neighborhood Store 🕷️
       </Link>
-      <div className="flex gap-6">
+      <div className="flex items-center gap-6">
         <Link to="/shop">Shop</Link>
-        {/* Cart, Wishlist, Sign in - added once those features exist */}
+
+        <SignedOut>
+          <SignInButton mode="modal" />
+        </SignedOut>
+        <SignedIn>
+          <UserButton />
+        </SignedIn>
       </div>
     </nav>
   );
