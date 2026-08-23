@@ -4,6 +4,7 @@ import cors from "cors";
 import { clerkMiddleware, requireAuth, getAuth } from "@clerk/express";
 import productRoutes from "./routes/productRoutes.js";
 import webhookRoutes from "./routes/webhookRoutes.js";
+import cartRoutes from "./routes/cartRoutes.js";
 
 const app = express();
 app.use(cors());
@@ -19,6 +20,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/products", productRoutes);
+
+app.use("/api/cart", cartRoutes);
 
 app.get("/api/me", requireAuth(), (req, res) => {
   const { userId } = getAuth(req); // this is the CLERK id, not your Postgres User.id

@@ -14,6 +14,7 @@ function Navbar() {
           <SignInButton mode="modal" />
         </SignedOut>
         <SignedIn>
+          <Link to="/cart">Cart</Link>
           <UserButton />
         </SignedIn>
       </div>

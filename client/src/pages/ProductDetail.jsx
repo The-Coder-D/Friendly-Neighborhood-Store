@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useAuth, SignedIn, SignedOut } from "@clerk/clerk-react";
 import { getProductBySlug } from "../api/products";
+import { useCartStore } from "../store/cartStore";
 
 function ProductDetail() {
   const { slug } = useParams();
+  const { getToken } = useAuth();
+  const addItem = useCartStore((state) => state.addItem);
+
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedVariant, setSelectedVariant] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -15,6 +21,12 @@ function ProductDetail() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [slug]);
+
+  const handleAddToCart = async () => {
+    if (!selectedVariant) return;
+    const token = await getToken();
+    await addItem(token, product.id, selectedVariant.id, 1);
+  };
 
   if (loading) return <p className="p-8">Loading...</p>;
   if (error) return <p className="p-8 text-red-600">Error: {error}</p>;
@@ -31,13 +43,31 @@ function ProductDetail() {
       <h2 className="font-semibold mt-6 mb-2">Available sizes</h2>
       <div className="flex gap-2 flex-wrap">
         {product.variants.map((v) => (
-          <span key={v.id} className="border rounded px-3 py-1 text-sm">
+          <button
+            key={v.id}
+            disabled={v.stock === 0}
+            onClick={() => setSelectedVariant(v)}
+            className={`border rounded px-3 py-1 text-sm ${
+              selectedVariant?.id === v.id ? "bg-black text-white" : ""
+            } ${v.stock === 0 ? "opacity-40 cursor-not-allowed" : ""}`}
+          >
             {v.size} {v.stock === 0 && "(out of stock)"}
-          </span>
+          </button>
         ))}
       </div>
 
-      {/* Add to cart button goes here once cart state exists */}
+      <SignedIn>
+        <button
+          onClick={handleAddToCart}
+          disabled={!selectedVariant}
+          className="mt-6 bg-black text-white px-6 py-3 rounded-lg disabled:opacity-40"
+        >
+          Add to Cart
+        </button>
+      </SignedIn>
+      <SignedOut>
+        <p className="mt-6 text-sm text-gray-500">Sign in to add items to your cart.</p>
+      </SignedOut>
     </div>
   );
 }
