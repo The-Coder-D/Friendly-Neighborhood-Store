@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { useCartStore } from "../store/cartStore";
+import { Link } from "react-router-dom";
 
 function Cart() {
   const { getToken, isSignedIn } = useAuth();
@@ -63,6 +64,9 @@ function Cart() {
         ))}
       </div>
       <p className="text-xl font-bold mt-6">Total: ₹{total}</p>
+      <Link to="/checkout" className="mt-6 inline-block bg-black text-white px-6 py-3 rounded-lg">
+  Checkout
+</Link>
     </div>
   );
 }
