@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useAuth, SignedIn, SignedOut } from "@clerk/clerk-react";
 import { getProductBySlug } from "../api/products";
 import { useCartStore } from "../store/cartStore";
+import { useWishlistStore } from "../store/wishlistStore";
 
 function ProductDetail() {
   const { slug } = useParams();
@@ -26,6 +27,17 @@ function ProductDetail() {
     if (!selectedVariant) return;
     const token = await getToken();
     await addItem(token, product.id, selectedVariant.id, 1);
+  };
+
+  const { toggleWishlist, isWishlisted, loadWishlist } = useWishlistStore();
+
+  useEffect(() => {
+    getToken().then((token) => loadWishlist(token));
+  }, []);
+
+  const handleWishlist = async () => {
+    const token = await getToken();
+    await toggleWishlist(token, product.id);
   };
 
   if (loading) return <p className="p-8">Loading...</p>;
@@ -63,6 +75,9 @@ function ProductDetail() {
           className="mt-6 bg-black text-white px-6 py-3 rounded-lg disabled:opacity-40"
         >
           Add to Cart
+        </button>
+          <button onClick={handleWishlist} className="mt-3 text-sm underline">
+          {isWishlisted(product.id) ? "♥ Remove from Wishlist" : "♡ Add to Wishlist"}
         </button>
       </SignedIn>
       <SignedOut>

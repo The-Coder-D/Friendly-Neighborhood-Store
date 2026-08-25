@@ -15,6 +15,7 @@ function Navbar() {
         </SignedOut>
         <SignedIn>
           <Link to="/cart">Cart</Link>
+          <Link to="/wishlist">Wishlist</Link>
           <UserButton />
         </SignedIn>
       </div>
